@@ -692,6 +692,7 @@ def _optimize_sqlite_connection(dbapi_connection, connection_record):
             cursor.execute("PRAGMA journal_mode = WAL")
             cursor.execute("PRAGMA synchronous = NORMAL")
             cursor.execute("PRAGMA cache_size = -64000")
+            cursor.execute("PRAGMA busy_timeout = 30000")
             cursor.close()
         except Exception:
             pass
@@ -2934,8 +2935,16 @@ def register():
             return redirect(url_for('register'))
 
         import re
-        if not re.match(r"[^@]+@[^@]+\.[^@]+", email):
+        if not name or len(name) > 100:
+            flash('Họ và tên không được để trống và tối đa 100 ký tự.', 'error')
+            return redirect(url_for('register'))
+
+        if not re.match(r"[^@]+@[^@]+\.[^@]+", email) or len(email) > 120:
             flash(_t('flash.invalid_email'), 'error')
+            return redirect(url_for('register'))
+
+        if phone and len(phone) > 20:
+            flash('Số điện thoại không hợp lệ (tối đa 20 ký tự).', 'error')
             return redirect(url_for('register'))
 
         if not password or len(password) < 6:
@@ -2948,42 +2957,66 @@ def register():
 
         hashed_pw = generate_password_hash(password)
 
-        try:
+        from sqlalchemy.exc import IntegrityError, OperationalError
+        import time as _time
+
+        def _do_register_commit():
             from services.auto_verification_service import is_full_auto_approve_enabled
-            new_user = User(
+            u = User(
                 name=name,
                 email=email,
                 password_hash=hashed_pw,
-                phone=phone,
+                phone=phone or None,
                 role=role,
                 email_verified=is_full_auto_approve_enabled(),
             )
-            db.session.add(new_user)
-            db.session.flush()  # Lấy new_user.id trước khi tạo profile
+            db.session.add(u)
+            db.session.flush()
 
-            # Tạo profile ngay trong cùng transaction (atomic)
             if role == 'translator':
-                profile = TranslatorProfile(user_id=new_user.id)
-                db.session.add(profile)
+                db.session.add(TranslatorProfile(user_id=u.id))
             elif role == 'hirer':
-                hirer_profile = HirerProfile(user_id=new_user.id)
-                db.session.add(hirer_profile)
+                db.session.add(HirerProfile(user_id=u.id))
 
-            # Generate Email Verification Token
             import secrets
-            token_str = secrets.token_urlsafe(32)
-            token_hash = generate_password_hash(token_str)
-            expires_at = datetime.utcnow() + timedelta(hours=24)
-            
+            t_str = secrets.token_urlsafe(32)
             verif_token = EmailVerificationToken(
-                user_id=new_user.id,
-                token_hash=token_hash,
-                expires_at=expires_at
+                user_id=u.id,
+                token_hash=generate_password_hash(t_str),
+                expires_at=datetime.utcnow() + timedelta(hours=24)
             )
             db.session.add(verif_token)
-
             db.session.commit()
-            
+            return u, t_str
+
+        try:
+            try:
+                new_user, token_str = _do_register_commit()
+            except IntegrityError as ie:
+                db.session.rollback()
+                err_txt = str(ie).lower()
+                if 'email' in err_txt:
+                    flash(_t('flash.email_exists'), 'error')
+                    return redirect(url_for('register'))
+                # PostgreSQL sequence lệch sau seed/import -> đồng bộ lại sequence và thử lại 1 lần
+                if 'pkey' in err_txt and db.engine.dialect.name == 'postgresql':
+                    for tbl in ('"user"', 'translator_profile', 'hirer_profile', 'email_verification_token'):
+                        try:
+                            db.session.execute(text(f"SELECT setval(pg_get_serial_sequence('{tbl}', 'id'), COALESCE((SELECT MAX(id) FROM {tbl}), 1))"))
+                        except Exception:
+                            pass
+                    db.session.commit()
+                    new_user, token_str = _do_register_commit()
+                else:
+                    raise
+            except OperationalError as oe:
+                db.session.rollback()
+                if 'locked' in str(oe).lower():
+                    _time.sleep(0.25)
+                    new_user, token_str = _do_register_commit()
+                else:
+                    raise
+
             # Gửi email xác minh (không để lỗi gửi email làm chặn đăng ký)
             try:
                 from services.email import send_verification_email
@@ -2991,8 +3024,7 @@ def register():
                 send_verification_email(new_user.email, verify_url)
             except Exception as mail_err:
                 print(f"[VERIFY EMAIL SEND ERROR] {mail_err}")
-            
-            # Tự động đăng nhập cho tài khoản vừa đăng ký để hiện ngay trang chủ có thanh điều hướng
+
             session.clear()
             session.permanent = True
             session['user_id'] = new_user.id
@@ -3001,17 +3033,17 @@ def register():
                 register_user_session(new_user, request)
             except Exception as sess_err:
                 print(f"[REGISTER SESSION WARNING] {sess_err}")
-            
+
             flash("Đăng ký thành công! Chào mừng bạn đến với VietTranslate.", 'success')
             return redirect(url_for('index'))
         except SQLAlchemyError as e:
             db.session.rollback()
-            print(f"[REGISTER SQL ERROR] {e}")
+            app.logger.exception(f"[REGISTER SQL ERROR] {e}")
             flash(_t('flash.system_overload'), 'error')
             return redirect(url_for('register'))
         except Exception as e:
             db.session.rollback()
-            print(f"[REGISTER ERROR] {e}")
+            app.logger.exception(f"[REGISTER ERROR] {e}")
             flash(_t('flash.db_error'), 'error')
             return redirect(url_for('register'))
     return render_template('register.html')
