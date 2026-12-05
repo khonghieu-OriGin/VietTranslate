@@ -176,6 +176,14 @@
                                     </svg>
                                     <span>{{ t('profile_page.chat_now') }}</span>
                                 </a>
+                                {% if not current_user or current_user.role == 'hirer' %}
+                                <button type="button" data-fav="{{ profile.id }}" aria-pressed="false"
+                                    class="fav-btn inline-flex items-center gap-1.5 bg-white hover:bg-rose-50 text-slate-700 hover:text-rose-600 border border-slate-200 font-bold px-4 py-2 rounded-xl text-xs sm:text-sm transition"
+                                    title="Lưu phiên dịch viên vào danh sách yêu thích">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+                                    <span>Yêu thích</span>
+                                </button>
+                                {% endif %}
                                 {% endif %}
 
                                 <!-- CV Button for Authorized Viewers -->
@@ -887,10 +895,7 @@
 
                 {% if not active_interpreter_services and not profile.services %}
                 <div class="bg-white rounded-3xl border border-slate-200/90 p-6 text-center shadow-soft">
-                    <p class="text-xs sm:text-sm text-slate-500 mb-4">{{ t('auto.phiên_dịch_viên_chưa') }}</p>
-                    <a href="{{ url_for('direct_chat', translator_user_id=profile.user_id) }}" class="block w-full text-center border border-brand-600 text-brand-600 font-bold text-xs py-2.5 rounded-xl hover:bg-brand-50 transition">
-                        {{ t('auto.nhắn_tin_trao_đổi_tr') }}
-                    </a>
+                    <p class="text-xs sm:text-sm text-slate-500">{{ t('auto.phiên_dịch_viên_chưa') }}</p>
                 </div>
                 {% endif %}
 
@@ -903,5 +908,18 @@
 {% endblock %}
 
 {% block scripts %}
+{% if not is_owner and (not current_user or current_user.role == 'hirer') %}
+{% include '_translator_cards.html' %}
+{% if current_user %}
+<script>
+  fetch('/api/favorites', {credentials: 'same-origin', headers: {'Accept': 'application/json'}})
+    .then(r => r.ok ? r.json() : null).then(d => {
+      if (!d) return;
+      const on = (d.items || []).some(it => String(it.profile_id || it.id) === '{{ profile.id }}');
+      document.querySelectorAll('[data-fav="{{ profile.id }}"]').forEach(b => b.setAttribute('aria-pressed', on ? 'true' : 'false'));
+    }).catch(() => {});
+</script>
+{% endif %}
+{% endif %}
 <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 {% endblock %}

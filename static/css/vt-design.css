@@ -540,7 +540,8 @@ main select, main textarea { border-radius: 14px; }
 h1, h2, h3, h4, .vt-section-title, .vt-card-title { text-wrap: balance; }
 p, li, dd, blockquote, figcaption { text-wrap: pretty; }
 .vt-pill, .vt-btn, .vt-eyebrow, .rounded-full.inline-flex, span.rounded-full, a.rounded-full, button.rounded-full,
-.vt-appnav__link, .vt-appnav__sub, .side-link, label, th { white-space: nowrap; }
+.vt-appnav__link, .vt-appnav__sub, .side-link { white-space: nowrap; }
+form .rounded-full, form span.rounded-full { white-space: normal; }
 .vt-keep { white-space: nowrap; }
 
 /* ── Hero: lời chào đa ngôn ngữ chìm, trôi nhẹ ── */

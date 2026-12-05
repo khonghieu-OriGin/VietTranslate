@@ -420,8 +420,8 @@
                         {% set qmode = (form_data.get('price_mode') if form_data else None) or ('unit' if per_unit else 'total') %}
                         <div id="quote-box" data-qty="{{ job.quote_quantity }}" data-unit="{{ job.quote_unit_label }}"
                              data-posted-total="{{ job.posted_price or '' }}">
-                            <div class="flex items-center justify-between gap-2 mb-1.5">
-                                <label for="proposal-price-input" class="block text-slate-700 font-bold text-xs uppercase tracking-wider">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                                <label for="proposal-price-input" class="min-w-0 flex-1 block text-slate-700 font-bold text-xs uppercase tracking-wider">
                                     {{ t('job_detail_page.rate_label') }}
                                     {% if job.posted_price %}<span class="text-xs text-slate-400 font-normal normal-case">(Không bắt buộc)</span>{% else %}<span class="text-red-500">*</span>{% endif %}
                                 </label>
@@ -854,16 +854,6 @@
                     </div>
                     {% endif %}
 
-                    {% if not is_owner %}
-                    <!-- Nút Lưu công việc -->
-                    <button id="sidebar-save-btn" onclick="toggleSaveJob({{ job.id }})"
-                        class="w-full py-2.5 px-4 rounded-xl border text-xs font-bold transition flex items-center justify-center gap-1.5 {% if is_saved %}bg-amber-50 text-amber-700 border-amber-300{% else %}bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200{% endif %}">
-                        <svg class="w-4 h-4 {% if is_saved %}text-amber-500 fill-amber-500{% else %}text-slate-400 fill-none{% endif %}" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
-                        </svg>
-                        <span>{% if is_saved %}Đã lưu công việc{% else %}Lưu công việc{% endif %}</span>
-                    </button>
-                    {% endif %}
                 </div>
 
                 <div class="mt-5 pt-5 border-t border-slate-100">

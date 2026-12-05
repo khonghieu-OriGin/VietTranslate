@@ -314,7 +314,7 @@
                                 <div class="pt-2 sm:pt-4 md:pt-5 min-w-0 flex-1">
                                     <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
                                         <h2
-                                            class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight truncate">
+                                            class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight truncate leading-tight" style="font-family: var(--vt-font-sans);">
                                             {{ user.name }}</h2>
                                         {% if is_verified_val %}
                                         <a href="{{ url_for('verification_status_page') }}" target="_blank"
@@ -335,29 +335,9 @@
                                         <span id="header-profile-title"
                                             class="font-semibold text-slate-700 break-words leading-relaxed max-w-full sm:max-w-md lg:max-w-lg">{{
                                             display_title }}</span>
-                                        <button type="button" onclick="openTitleModal()"
-                                            class="inline-flex items-center gap-1 text-brand-600 hover:text-brand-700 font-bold text-xs cursor-pointer ml-1 shrink-0 transition hover:underline"
-                                            title="Chỉnh sửa tiêu đề chuyên môn">
-                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor"
-                                                viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                    d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                                            </svg>
-                                            <span>(Sửa tiêu đề)</span>
-                                        </button>
                                         {% else %}
                                         <span id="header-profile-title" class="text-slate-400 italic">Chưa đặt tiêu đề
                                             chuyên môn</span>
-                                        <button type="button" onclick="openTitleModal()"
-                                            class="inline-flex items-center gap-1 text-brand-600 hover:text-brand-700 font-bold text-xs cursor-pointer shrink-0 transition hover:underline"
-                                            title="Thêm tiêu đề chuyên môn">
-                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor"
-                                                viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                    d="M12 4v16m8-8H4" />
-                                            </svg>
-                                            <span>(Thêm tiêu đề)</span>
-                                        </button>
                                         {% endif %}
                                     </div>
                                 </div>
@@ -384,15 +364,6 @@
                                     <span id="header-save-text">Lưu thay đổi</span>
                                 </button>
 
-                                <button type="button" onclick="switchTab('profile')"
-                                    class="inline-flex items-center gap-1.5 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition cursor-pointer">
-                                    <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor"
-                                        viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                    </svg>
-                                    <span>Chỉnh sửa hồ sơ</span>
-                                </button>
                                 {% if user.profile %}
                                 <a href="{{ url_for('translator_profile', profile_id=user.profile.id) }}"
                                     target="_blank"
@@ -9406,15 +9377,15 @@
     // ═══════════════════════════════════════════════════════════════════════════
     let originalProfileData = {
         name: {{ (user.name or '') | tojson }},
-    email: { { (user.email or '') | tojson } },
-    phone: { { (user.phone or '') | tojson } },
-    date_of_birth: { { (user.date_of_birth or '') | tojson } },
-    city: { { (user.city or '') | tojson } },
-    bio: { { (user.bio or(user.profile.bio if user.profile else '') or '') | tojson } },
-    title: { { ((user.profile.title if user.profile else '') or '') | tojson } },
-    is_cv_public: { { (true if (user.profile and user.profile.is_cv_public) else false) | tojson } },
-    is_public_profile: { { (true if user.is_public_profile else false) | tojson } },
-    avatar_url: { { (user.avatar_url or '') | tojson } }
+    email: {{ (user.email or '') | tojson }},
+    phone: {{ (user.phone or '') | tojson }},
+    date_of_birth: {{ (user.date_of_birth or '') | tojson }},
+    city: {{ (user.city or '') | tojson }},
+    bio: {{ (user.bio or (user.profile.bio if user.profile else '') or '') | tojson }},
+    title: {{ ((user.profile.title if user.profile else '') or '') | tojson }},
+    is_cv_public: {{ (true if (user.profile and user.profile.is_cv_public) else false) | tojson }},
+    is_public_profile: {{ (true if user.is_public_profile else false) | tojson }},
+    avatar_url: {{ (user.avatar_url or '') | tojson }}
     };
 
     let profileSelectedAvatarFile = null;
