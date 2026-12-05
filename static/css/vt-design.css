@@ -560,3 +560,15 @@ p, li, dd, blockquote, figcaption { text-wrap: pretty; }
 .vt-scroll::-webkit-scrollbar { width: 6px; }
 .vt-scroll::-webkit-scrollbar-thumb { background: transparent; border-radius: 99px; }
 .vt-scroll:hover::-webkit-scrollbar-thumb { background: rgba(15, 23, 42, .18); }
+
+/* App nav: giống pill nav khách — nền trắng, chỉ báo đen trượt mượt */
+.vt-appnav__list { position: relative; padding: 5px; background: rgba(255, 255, 255, .9); border: 0; box-shadow: var(--vt-sh-sm), inset 0 0 0 1px rgba(232, 232, 232, .8); }
+.vt-appnav__indicator { position: absolute; z-index: 0; top: 5px; left: 0; height: 36px; width: 0; border-radius: 999px; background: var(--vt-grad-ink); box-shadow: 0 6px 14px -6px rgba(15, 15, 15, .5); opacity: 0; pointer-events: none; list-style: none;
+  transition: transform 420ms var(--vt-ease-spring), width 420ms var(--vt-ease-spring), opacity 200ms ease; }
+.vt-appnav__indicator.is-ready { opacity: 1; }
+.vt-appnav__item { z-index: 1; }
+.vt-appnav__link, .vt-appnav__link:hover, .vt-appnav__link.is-active { position: relative; z-index: 1; background: transparent; box-shadow: none; color: #525252; font-weight: 500; transition: color .2s ease; }
+.vt-appnav__link:hover { color: var(--vt-ink); }
+.vt-appnav__link.is-hot { color: #fff; }
+.vt-appnav:not(.has-indicator) .vt-appnav__link.is-active { background: var(--vt-grad-ink); color: #fff; }
+@media (prefers-reduced-motion: reduce) { .vt-appnav__indicator { transition: opacity 200ms ease; } }

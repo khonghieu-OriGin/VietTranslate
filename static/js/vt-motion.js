@@ -52,6 +52,37 @@
       li.addEventListener('focusout', function (e) { if (!li.contains(e.relatedTarget)) { li.classList.remove('is-open'); btn.setAttribute('aria-expanded', 'false'); } });
     });
     document.addEventListener('click', function (e) { if (!nav.contains(e.target)) closeAll(); });
+    /* Chỉ báo đen trượt theo mục đang rê/đang mở, về mục hiện tại khi rời */
+    var list = nav.querySelector('.vt-appnav__list');
+    var ind = nav.querySelector('.vt-appnav__indicator');
+    if (list && ind) {
+      nav.classList.add('has-indicator');
+      var links = Array.prototype.slice.call(nav.querySelectorAll('.vt-appnav__link'));
+      var current = nav.querySelector('.vt-appnav__link.is-active');
+      var moveTo = function (link) {
+        links.forEach(function (l) { l.classList.toggle('is-hot', l === link); });
+        if (!link) { ind.classList.remove('is-ready'); return; }
+        var first = !ind.classList.contains('is-ready');
+        if (first) ind.style.transition = 'none';
+        var lr = list.getBoundingClientRect(), r = link.getBoundingClientRect();
+        ind.style.width = r.width + 'px';
+        ind.style.transform = 'translateX(' + (r.left - lr.left) + 'px)';
+        ind.classList.add('is-ready');
+        if (first) { void ind.offsetWidth; ind.style.transition = ''; }
+      };
+      var rest = function () { var open = nav.querySelector('.vt-appnav__item.is-open .vt-appnav__link'); moveTo(open || current); };
+      links.forEach(function (l) {
+        l.closest('.vt-appnav__item').addEventListener('mouseenter', function () { moveTo(l); });
+        l.addEventListener('focus', function () { moveTo(l); });
+      });
+      list.addEventListener('mouseleave', rest);
+      nav.addEventListener('focusout', function () { setTimeout(function () { if (!nav.contains(document.activeElement)) rest(); }, 0); });
+      document.addEventListener('click', function () { setTimeout(rest, 0); });
+      window.addEventListener('resize', rest);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(rest);
+      if ('ResizeObserver' in window) new ResizeObserver(rest).observe(list);
+      rest();
+    }
   }
 
 

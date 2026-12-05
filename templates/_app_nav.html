@@ -116,6 +116,7 @@
 {% if nav_mode == 'top' %}
 {# ── Thanh pill ngang + dropdown ─────────────────────────────────────────── #}
 <ul class="vt-appnav__list">
+  <li class="vt-appnav__indicator" aria-hidden="true"></li>
 {% for sec in sections %}
   <li class="vt-appnav__item {% if sec.menu %}has-menu{% endif %}">
     {% if sec.menu %}
