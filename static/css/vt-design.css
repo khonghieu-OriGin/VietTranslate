@@ -551,3 +551,12 @@ p, li, dd, blockquote, figcaption { text-wrap: pretty; }
 @media (max-width: 1023px) { .vt-greets span { font-size: calc(var(--s) * .62); } .vt-greets span:nth-child(n+7) { display: none; } }
 @media (max-width: 639px) { .vt-greets span:nth-child(n+5) { display: none; } }
 @media (prefers-reduced-motion: reduce) { .vt-greets span { animation: none; } }
+
+/* ── Danh sách dài trong thẻ: thanh cuộn mờ + viền mờ dần (áp dụng toàn web) ── */
+.vt-scroll { max-height: var(--vt-scroll-h, 420px); overflow-y: auto; overscroll-behavior: contain; padding-right: 6px; scrollbar-width: thin; scrollbar-color: transparent transparent; transition: scrollbar-color .2s;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 36px), transparent); }
+.vt-scroll.is-end { -webkit-mask-image: none; mask-image: none; }
+.vt-scroll:hover, .vt-scroll:focus-within { scrollbar-color: rgba(15, 23, 42, .18) transparent; }
+.vt-scroll::-webkit-scrollbar { width: 6px; }
+.vt-scroll::-webkit-scrollbar-thumb { background: transparent; border-radius: 99px; }
+.vt-scroll:hover::-webkit-scrollbar-thumb { background: rgba(15, 23, 42, .18); }

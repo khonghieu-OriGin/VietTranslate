@@ -74,6 +74,30 @@
     nodes.forEach(function (t) { VT_RE.lastIndex = 0; t.nodeValue = t.nodeValue.replace(VT_RE, function (m) { return m.replace(/ +/g, '\u00A0'); }); });
   }
 
+
+  /* Tự gắn thanh cuộn mờ cho danh sách quá dài trong thẻ (kể cả nội dung nạp động) */
+  function initAutoScroll() {
+    var LIMIT = 440;
+    var SKIP = 'header, footer, nav, #mobile-nav, [role="dialog"], [role="menu"], .vt-fan, .vt-stack, .vt-scroll, table, form';
+    function onScroll(e) { var el = e.currentTarget; el.classList.toggle('is-end', el.scrollTop + el.clientHeight >= el.scrollHeight - 4); }
+    function apply() {
+      var main = document.querySelector('main'); if (!main) return;
+      main.querySelectorAll('ul, ol, [id$="-list"], [id$="activity"], [id$="notifications"]').forEach(function (el) {
+        if (el.closest(SKIP) || el.parentElement.closest('.vt-scroll')) return;
+        if (el.scrollHeight <= LIMIT + 60) return;
+        var card = el.closest('[class*="rounded"]');
+        if (!card || card === el || card.offsetHeight > window.innerHeight * 3) return;
+        el.classList.add('vt-scroll'); el.tabIndex = el.tabIndex < 0 ? 0 : el.tabIndex;
+        el.addEventListener('scroll', onScroll, { passive: true });
+      });
+    }
+    var t; function later() { clearTimeout(t); t = setTimeout(apply, 150); }
+    apply();
+    var main = document.querySelector('main');
+    if (main && 'MutationObserver' in window) new MutationObserver(later).observe(main, { childList: true, subtree: true });
+    window.addEventListener('load', later);
+  }
+
   function initReveal() {
         var items = document.querySelectorAll('[data-reveal]');
         if (!items.length) return;
@@ -424,6 +448,7 @@
         initReveal();
         initAppNav();
         keepPhrases();
+        initAutoScroll();
         document.querySelectorAll('[data-vt-fan]').forEach(function (el) { el.__vtFan = new Fan(el); });
         document.querySelectorAll('[data-vt-stack]').forEach(function (el) { el.__vtStack = new Stack(el); });
     });
