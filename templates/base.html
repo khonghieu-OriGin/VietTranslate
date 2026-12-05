@@ -6,12 +6,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{% block title %}{{ t('nav.default_title') }}{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}">
 
-    <!-- Google Fonts: Fast Core Brand Font (Latin + Vietnamese) -->
+    <meta name="theme-color" content="#F7F7F5">
+
+    <!-- Google Fonts: Playfair Display (editorial) + Be Vietnam Pro (UI) — full Vietnamese subset, font-display: swap -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
-    <!-- Multilingual Secondary Fonts (CJK + Thai loaded asynchronously to eliminate render-blocking) -->
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap&subset=vietnamese" rel="stylesheet">
+    <!-- CJK + Thai glyph fallbacks (decorative native scripts only), loaded async -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Sans+Thai:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
     <noscript>
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Sans+Thai:wght@400;500;600&display=swap">
@@ -20,51 +23,96 @@
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
+        /* Design tokens mapped onto Tailwind so every existing page inherits the editorial palette.
+           brand  → charcoal ink + lilac tints · slate → warm neutrals · blue → splash/soft-blue */
         tailwind.config = {
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'Inter', '"Noto Sans JP"', '"Noto Sans KR"', '"Noto Sans SC"', '"Noto Sans Thai"', 'system-ui', '-apple-system', 'sans-serif'],
+                        sans: ['"Be Vietnam Pro"', 'Arial', '"Noto Sans JP"', '"Noto Sans KR"', '"Noto Sans SC"', '"Noto Sans Thai"', 'sans-serif'],
+                        display: ['"Playfair Display"', 'Georgia', 'serif'],
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
                     },
                     colors: {
                         brand: {
-                            50: '#eff6ff',
-                            100: '#dbeafe',
-                            200: '#bfdbfe',
-                            300: '#93c5fd',
-                            400: '#60a5fa',
-                            500: '#3b82f6',
-                            600: '#2563eb', // Core brand cobalt
-                            700: '#1d4ed8',
-                            800: '#1e40af',
-                            900: '#1e3a8a',
-                            950: '#0f172a',
+                            50: '#F6F4FF',
+                            100: '#ECE9FE',
+                            200: '#DCD6FC',
+                            300: '#C4BCF5',
+                            400: '#8F87C9',
+                            500: '#5B53A6',
+                            600: '#26252B',
+                            700: '#0F0F0F',
+                            800: '#0F0F0F',
+                            900: '#0F0F0F',
+                            950: '#0F0F0F',
                         },
                         indigo: {
-                            50: '#eef2ff',
-                            600: '#4f46e5',
-                            700: '#4338ca',
+                            50: '#F3F1FE',
+                            100: '#ECE9FE',
+                            200: '#DCD6FC',
+                            600: '#0F0F0F',
+                            700: '#0F0F0F',
                         },
+                        slate: {
+                            50: '#F7F7F5',
+                            100: '#F0F0EE',
+                            200: '#E8E8E8',
+                            300: '#D6D6D3',
+                            400: '#A3A3A3',
+                            500: '#737373',
+                            600: '#575757',
+                            700: '#3A3A3A',
+                            800: '#26252B',
+                            900: '#0F0F0F',
+                            950: '#0A0A0A',
+                        },
+                        blue: {
+                            50: '#EFF6FA',
+                            100: '#DDEFF2',
+                            200: '#B9E0E5',
+                            300: '#93CBD3',
+                            400: '#5FA9B4',
+                            500: '#3B8792',
+                            600: '#2C6E78',
+                            700: '#225860',
+                            800: '#1B464C',
+                            900: '#14353A',
+                        },
+                        ink: { DEFAULT: '#0F0F0F', 2: '#26252B' },
+                        splash: '#B9E0E5',
+                        lilac: { DEFAULT: '#DCD6FC', soft: '#F3F1FE' },
+                        tenderpink: { DEFAULT: '#F8BCC9', soft: '#FDEEF1' },
+                        charlotte: '#BBD28E',
+                        peach: '#F6DFCA',
+                        cream: '#FAF5EE',
+                        mint: '#E5F2EA',
+                        softblue: '#EFF6FA',
+                        paper: '#F7F7F5',
                         accent: {
-                            violet: '#8b5cf6',
-                            cyan: '#06b6d4',
+                            violet: '#8F87C9',
+                            cyan: '#5FA9B4',
                             amber: '#f59e0b',
                         }
                     },
                     borderRadius: {
                         'xl': '14px',
-                        '2xl': '18px',
-                        '3xl': '24px',
+                        '2xl': '20px',
+                        '3xl': '26px',
+                        '4xl': '32px',
                     },
                     boxShadow: {
-                        'soft': '0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 2px 6px -1px rgba(15, 23, 42, 0.03)',
-                        'hover': '0 12px 30px -4px rgba(37, 99, 235, 0.09), 0 4px 12px -2px rgba(15, 23, 42, 0.04)',
-                        'glass': '0 8px 32px 0 rgba(31, 38, 135, 0.07)',
+                        'soft': '0 1px 2px rgba(15,15,15,.04), 0 4px 14px -4px rgba(15,15,15,.06)',
+                        'hover': '0 2px 4px rgba(15,15,15,.03), 0 12px 32px -10px rgba(15,15,15,.12)',
+                        'glass': '0 8px 32px 0 rgba(15,15,15,.06)',
+                        'float': '0 4px 10px rgba(15,15,15,.04), 0 28px 60px -18px rgba(15,15,15,.22)',
                     }
                 }
             }
         }
     </script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/vt-design.css') }}?v=20261205l">
+    <script>document.documentElement.classList.add('vt-js');</script>
 
     <style>
         [x-cloak] {
@@ -87,10 +135,10 @@
         }
 
         :root {
-            --brand-blue: #2563eb;
-            --brand-blue-deep: #1d4ed8;
-            --brand-indigo: #4f46e5;
-            --surface-page: #f8fafc;
+            --brand-blue: #26252B;
+            --brand-blue-deep: #0F0F0F;
+            --brand-indigo: #5B53A6;
+            --surface-page: #F7F7F5;
             --surface-card: #ffffff;
             --text-heading: #0f172a;
             --text-body: #334155;
@@ -132,9 +180,9 @@
         }
 
         body {
-            font-family: 'Plus Jakarta Sans', 'Inter', 'Noto Sans JP', 'Noto Sans KR', 'Noto Sans SC', 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
-            color: #334155;
-            background-color: #f8fafc;
+            font-family: var(--vt-font-sans);
+            color: #3A3A3A;
+            background-color: var(--vt-bg);
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
         }
@@ -176,7 +224,7 @@
             background:
                 radial-gradient(at 20% 30%, rgba(96, 165, 250, 0.25) 0px, transparent 60%),
                 radial-gradient(at 80% 70%, rgba(139, 92, 246, 0.25) 0px, transparent 60%),
-                linear-gradient(135deg, #1e40af 0%, #1d4ed8 50%, #312e81 100%);
+                linear-gradient(135deg, #1e40af 0%, #0F0F0F 50%, #312e81 100%);
         }
 
         /* Ambient Floating Animation for Decorative Scripts */
@@ -236,7 +284,7 @@
         .card-interactive:hover {
             transform: translateY(-3px);
             box-shadow: 0 12px 30px -4px rgba(37, 99, 235, 0.08), 0 4px 12px -2px rgba(15, 23, 42, 0.04);
-            border-color: #bfdbfe;
+            border-color: #DCD6FC;
         }
 
         /* Nav Link Underline Effect */
@@ -252,7 +300,7 @@
             left: 50%;
             width: 0;
             height: 2px;
-            background: #2563eb;
+            background: #26252B;
             border-radius: 99px;
             transition: width 0.2s ease, left 0.2s ease;
         }
@@ -264,7 +312,7 @@
         }
 
         .nav-item.active {
-            color: #2563eb !important;
+            color: #26252B !important;
             font-weight: 700;
         }
 
@@ -278,14 +326,14 @@
             scrollbar-width: none;
         }
         .side-link { display:flex; align-items:center; gap:.65rem; padding:.55rem .75rem; border-radius:.75rem; color:#475569; white-space:nowrap; transition:background .15s,color .15s; }
-        .side-link:hover { background:#f1f5f9; color:#2563eb; }
-        .side-link.active { background:#eff6ff; color:#2563eb !important; font-weight:700; }
+        .side-link:hover { background:#f1f5f9; color:#26252B; }
+        .side-link.active { background:#F3F1FE; color:#26252B !important; font-weight:700; }
         .side-title { padding:.9rem .75rem .3rem; font-size:10px; letter-spacing:.08em; text-transform:uppercase; font-weight:700; color:#94a3b8; }
         .side-link--parent { padding-right:.5rem; }
-        .side-link--parent.is-open:not(.active) { color:#2563eb; background:#f8fafc; font-weight:600; }
+        .side-link--parent.is-open:not(.active) { color:#26252B; background:#f8fafc; font-weight:600; }
         .side-sublink { display:block; padding:.4rem .65rem; border-radius:.6rem; font-size:.78rem; color:#475569; transition:background .15s,color .15s; }
-        .side-sublink:hover { background:#f1f5f9; color:#2563eb; }
-        .side-sublink.active { background:#eff6ff; color:#2563eb; font-weight:700; }
+        .side-sublink:hover { background:#f1f5f9; color:#26252B; }
+        .side-sublink.active { background:#F3F1FE; color:#26252B; font-weight:700; }
         .app-nav--mobile .side-link { padding:.6rem .75rem; }
 
         /* Responsive micro-adjustments for narrow mobile screens */
@@ -310,8 +358,8 @@
                 font-size: 0.8125rem !important;
             }
             .header-logo-icon {
-                width: 1.75rem !important;
-                height: 1.75rem !important;
+                width: 1.9rem !important;
+                height: auto !important;
             }
         }
     </style>
@@ -346,15 +394,15 @@
     {% set is_interp_income = request.endpoint and request.endpoint.startswith('interpreter_income_') %}
     {% set is_interp_account = request.endpoint in ['account_profile', 'profile', 'account_overview', 'account_history', 'verification_form', 'verification_status_page', 'verification_revision_page', 'verification_notifications_page'] %}
     <header
-        class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200/80 transition-all duration-200">
+        class="vt-header sticky top-0 z-50 transition-all duration-200">
         <div class="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between gap-1 sm:gap-3 md:gap-4 h-16 md:h-18">
+            <div class="vt-header-row relative flex items-center justify-between gap-1 sm:gap-3 md:gap-4 h-16 md:h-[72px]">
 
                 <!-- Left Group: Mobile Menu Hamburger + Brand Logo (Hamburger nằm ở phía bên trái trên mobile) -->
                 <div class="flex items-center gap-1 sm:gap-2.5 min-w-0 shrink">
                     <!-- Mobile menu toggle button -->
                     <button id="mobile-menu-btn"
-                        class="{{ 'lg:hidden' if side else 'md:hidden' }} min-w-[38px] min-h-[38px] p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 active:bg-slate-200 inline-flex items-center justify-center transition shrink-0 focus:outline-none focus:ring-2 focus:ring-brand-500/30 cursor-pointer"
+                        class="{{ 'xl:hidden' if side else 'md:hidden' }} min-w-[38px] min-h-[38px] p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 active:bg-slate-200 inline-flex items-center justify-center transition shrink-0 focus:outline-none focus:ring-2 focus:ring-brand-500/30 cursor-pointer"
                         aria-label="Menu"
                         aria-expanded="false"
                         aria-controls="mobile-nav">
@@ -366,18 +414,16 @@
 
                     <!-- Brand Logo -->
                     <a href="{{ url_for('index') }}" class="flex items-center gap-1.5 sm:gap-2.5 group focus:outline-none min-w-0 shrink-0">
-                        <div
-                            class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-brand-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-brand-500/20 group-hover:scale-105 transition-transform duration-200 shrink-0 header-logo-icon">
-                            <span class="font-extrabold text-base sm:text-lg tracking-tight">V</span>
-                        </div>
+                        <img src="{{ url_for('static', filename='img/logo-mark.svg') }}?v=2" alt="" width="40" height="35"
+                            class="vt-logo-svg w-8 sm:w-10 h-auto shrink-0 group-hover:-translate-y-0.5 transition-transform duration-300 header-logo-icon">
                         <div class="flex flex-col min-w-0">
                             <span
-                                class="text-sm sm:text-base md:text-lg font-extrabold tracking-tight text-slate-900 group-hover:text-brand-600 transition-colors leading-tight whitespace-nowrap header-brand-title">
-                                Viet<span class="text-brand-600">Translate</span>
+                                class="vt-logo-word text-sm sm:text-base md:text-lg font-extrabold tracking-tight leading-tight whitespace-nowrap header-brand-title">
+                                Viet<span class="vt-logo-accent">Translate</span>
                             </span>
                             <span
                                 class="text-[9px] sm:text-[10px] tracking-wider uppercase font-semibold text-slate-400 -mt-0.5 flex items-center gap-1 whitespace-nowrap leading-tight">
-                                <span class="hidden sm:inline">{{ t('nav.brand_subtitle') }}</span>
+                                <span class="hidden sm:inline {{ 'xl:hidden' if side else '' }}">{{ t('nav.brand_subtitle') }}</span>
                                 {% if current_user %}
                                 {% if current_user.role == 'hirer' %}
                                 <span
@@ -392,10 +438,31 @@
                     </a>
                 </div>
 
+                {% if not side %}
+                {{ '' }}{% set guest_nav = [
+                (url_for('translator_list'), t('nav.find_translators'), is_guest_translators),
+                (url_for('job_list'), t('nav.jobs'), is_guest_jobs),
+                (url_for('about'), t('nav.about'), is_guest_about),
+                (url_for('news_list'), 'Tin tức' if current_lang != 'en' else 'News', is_guest_news),
+            ] %}
+                <!-- Floating pill navigation (desktop, centred) -->
+                <nav class="vt-pillnav hidden xl:inline-flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" aria-label="{{ 'Main navigation' if current_lang == 'en' else 'Điều hướng chính' }}">
+                    <span class="vt-pillnav__indicator" aria-hidden="true"></span>
+                    {% for href, label, active in guest_nav %}
+                    <a href="{{ href }}" class="{% if active %}is-active{% endif %}" {% if active %}aria-current="page"{% endif %}>{{ label }}</a>
+                    {% endfor %}
+                </nav>
+                {% else %}
+                <!-- Thanh điều hướng dạng pill (Khách thuê & Phiên dịch viên, từ màn xl) -->
+                <nav class="vt-appnav hidden xl:flex" aria-label="Menu chính" data-appnav>
+                    {% with nav_mode = 'top' %}{% include '_app_nav.html' %}{% endwith %}
+                </nav>
+                {% endif %}
+
                 <!-- Right Actions & User Account -->
                 <div class="flex items-center gap-0.5 sm:gap-1.5 lg:gap-3 shrink-0 whitespace-nowrap">
                     <!-- Clean "VI/EN" Switcher (No emoji flag) -->
-                    <div class="hidden md:inline-flex items-center bg-slate-100/90 rounded-xl p-0.5 border border-slate-200/80 text-xs font-bold"
+                    <div class="{{ 'hidden' if side else 'hidden md:inline-flex' }} items-center bg-slate-100/90 rounded-xl p-0.5 border border-slate-200/80 text-xs font-bold"
                         title="{{ t('nav.switch_language') }}" aria-label="{{ t('nav.switch_language') }}">
                         <a href="{{ url_for('set_language', lang='vi') }}"
                             class="px-2.5 py-1 rounded-lg transition-all {% if current_lang == 'vi' %}bg-white text-brand-600 shadow-xs font-black{% else %}text-slate-500 hover:text-slate-800 font-semibold{% endif %}">VI</a>
@@ -407,7 +474,7 @@
                     {% if current_user %}
                     {% if current_user.role == 'hirer' %}
                     <a href="{{ url_for('post_job') }}"
-                        class="hidden lg:inline-flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition shadow-sm shadow-brand-500/10">
+                        class="hidden 2xl:inline-flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition shadow-sm shadow-brand-500/10">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
                                 d="M12 4v16m8-8H4" />
@@ -435,7 +502,7 @@
                     <a href="{{ url_for('account_wallet') }}" title="Ví của tôi" aria-label="Ví của tôi"
                         class="header-mobile-action-btn hidden sm:inline-flex items-center gap-1.5 p-2 md:pl-2.5 md:pr-3 md:py-1.5 rounded-xl border transition {% if is_wallet_active %}bg-emerald-50 text-emerald-700 border-emerald-200{% else %}text-slate-500 border-transparent md:border-slate-200/80 md:bg-white hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200{% endif %}">
                         <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
-                        <span class="hidden md:inline text-xs font-bold text-slate-800 {% if is_wallet_active %}!text-emerald-700{% endif %}">{{ (nav_wallet_balance or 0)|vnd }} đ</span>
+                        <span class="hidden md:inline xl:hidden 2xl:inline text-xs font-bold text-slate-800 {% if is_wallet_active %}!text-emerald-700{% endif %}">{{ (nav_wallet_balance or 0)|vnd }} đ</span>
                     </a>
                     {% endif %}
 
@@ -548,7 +615,7 @@
 
                             <!-- Trợ giúp & Hỗ trợ (Help Popover Wrapper) -->
                             {% set is_support_active = (request.endpoint or '').startswith('help_') or (request.endpoint == 'account_profile' and request.args.get('tab') == 'support') %}
-                            <div class="relative inline-block" id="nav-help-wrapper">
+                            <div class="relative {{ 'hidden sm:inline-block' if side else 'inline-block' }}" id="nav-help-wrapper">
                                 <button type="button" id="nav-help-btn"
                                     onclick="toggleHeaderPopover('help', event)"
                                     data-page-active="{{ 'true' if is_support_active else 'false' }}"
@@ -644,7 +711,7 @@
                             <!-- Cài đặt & Bảo mật (Settings Popover Wrapper) -->
                             {% set is_settings_active = (request.endpoint or '').startswith('settings_') or (request.endpoint == 'account_profile' and request.args.get('tab') == 'security') %}
                             {% set profile_tab_target = 'profile' if current_user.role == 'translator' else 'basic' %}
-                            <div class="relative inline-block" id="nav-settings-wrapper">
+                            <div class="relative {{ 'hidden sm:inline-block' if side else 'inline-block' }}" id="nav-settings-wrapper">
                                 <button type="button" id="nav-settings-btn"
                                     onclick="toggleHeaderPopover('settings', event)"
                                     data-page-active="{{ 'true' if is_settings_active else 'false' }}"
@@ -783,6 +850,8 @@
                                             (url_for('client_dashboard') if current_user.role == 'hirer' else url_for('interpreter_dashboard'), 'Tổng quan', 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6'),
                                             (url_for('account_profile'), 'Hồ sơ cá nhân' if current_user.role == 'hirer' else 'Hồ sơ & dịch vụ', 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z'),
                                             (url_for('account_wallet'), 'Ví của tôi', 'M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z'),
+                                            (url_for('my_disputes'), 'Khiếu nại', 'M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z'),
+                                            (url_for('help_center'), 'Trợ giúp', 'M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z'),
                                             (url_for('settings_center'), 'Cài đặt', 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065zM15 12a3 3 0 11-6 0 3 3 0 016 0z'),
                                         ] %}
                                         {% else %}
@@ -799,6 +868,15 @@
                                             {% endif %}
                                         </a>
                                         {% endfor %}
+                                        {% if side %}
+                                        <div class="flex items-center justify-between gap-3 px-4 py-2">
+                                            <span class="text-slate-500">{{ t('nav.switch_language') }}</span>
+                                            <span class="inline-flex rounded-lg bg-slate-100 p-0.5 text-xs font-bold">
+                                                <a href="{{ url_for('set_language', lang='vi') }}" class="px-2.5 py-0.5 rounded-md {% if current_lang == 'vi' %}bg-white text-ink shadow-xs{% else %}text-slate-500{% endif %}">VI</a>
+                                                <a href="{{ url_for('set_language', lang='en') }}" class="px-2.5 py-0.5 rounded-md {% if current_lang == 'en' %}bg-white text-ink shadow-xs{% else %}text-slate-500{% endif %}">EN</a>
+                                            </span>
+                                        </div>
+                                        {% endif %}
                                         <div class="border-t border-slate-100 mt-1 pt-1">
                                             <a href="{{ url_for('logout') }}"
                                                 class="flex items-center gap-2.5 px-4 py-2 text-rose-600 hover:bg-rose-50 transition">
@@ -820,7 +898,7 @@
                                 {{ t('nav.login') }}
                             </a>
                             <a href="{{ url_for('register') }}"
-                                class="bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold px-4 py-2 rounded-xl transition shadow-sm shadow-brand-500/20">
+                                class="vt-btn vt-btn--primary vt-btn--sm !min-h-[38px] !px-4 sm:!px-5 !text-xs sm:!text-[13px]">
                                 {{ t('nav.register') }}
                             </a>
                             {% endif %}
@@ -830,27 +908,19 @@
             </div>
 
             {% if not side %}
-            <!-- Tầng 2: thanh menu danh mục (khách / người dùng chưa có sidebar) -->
-            <nav class="hidden md:flex items-center gap-6 lg:gap-8 h-11 border-t border-slate-100 text-sm font-medium text-slate-600 whitespace-nowrap overflow-x-auto">
-                    <a href="{{ url_for('translator_list') }}"
-                        class="nav-item hover:text-brand-600 py-1 {% if is_guest_translators %}active text-brand-600 font-bold{% endif %}">{{
-                        t('nav.find_translators') }}</a>
-                    <a href="{{ url_for('job_list') }}"
-                        class="nav-item hover:text-brand-600 py-1 {% if is_guest_jobs %}active text-brand-600 font-bold{% endif %}">{{
-                        t('nav.jobs') }}</a>
-                    <a href="{{ url_for('about') }}"
-                        class="nav-item hover:text-brand-600 py-1 {% if is_guest_about %}active text-brand-600 font-bold{% endif %}">{{
-                        t('nav.about') }}</a>
-                    <a href="{{ url_for('news_list') }}"
-                        class="nav-item hover:text-brand-600 py-1 {% if is_guest_news %}active text-brand-600 font-bold{% endif %}">Tin tức</a>
-                    <a href="{{ url_for('payment_info') }}"
-                        class="nav-item hover:text-brand-600 py-1 {% if is_guest_payment %}active text-brand-600 font-bold{% endif %}">{{
-                        t('nav.payment_escrow') }}</a>
-            </nav>
+            <!-- Tầng 2 (tablet): pill nav căn giữa — desktop dùng pill nav trên hàng chính -->
+            <div class="hidden md:flex xl:hidden justify-center pb-3">
+                <nav class="vt-pillnav max-w-full overflow-x-auto no-scrollbar" aria-label="{{ 'Main navigation' if current_lang == 'en' else 'Điều hướng chính' }}">
+                    <span class="vt-pillnav__indicator" aria-hidden="true"></span>
+                    {% for href, label, active in guest_nav %}
+                    <a href="{{ href }}" class="{% if active %}is-active{% endif %}" {% if active %}aria-current="page"{% endif %}>{{ label }}</a>
+                    {% endfor %}
+                </nav>
+            </div>
             {% endif %}
 
             <!-- Mobile Navigation Drawer -->
-            <div id="mobile-nav" class="hidden {{ 'lg:hidden' if side else 'md:hidden' }} border-t border-slate-100 py-4 space-y-2">
+            <div id="mobile-nav" class="hidden {{ 'xl:hidden' if side else 'md:hidden' }} border-t border-slate-100 py-4 space-y-2">
                 <!-- Mobile Language Switcher (No emoji flag) -->
                 <div
                     class="flex items-center justify-between bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2.5 mb-3">
@@ -913,7 +983,7 @@
     {% if messages %}
     <div class="max-w-4xl mx-auto px-4 mt-4 space-y-2">
         {% for category, message in messages %}
-        <div class="flex items-center gap-3 px-4 py-3 rounded-xl text-xs sm:text-sm font-medium transition
+        <div role="status" class="vt-flash flex items-center gap-3 px-4 py-3 rounded-xl text-xs sm:text-sm font-medium transition
         {% if category == 'error' %}bg-rose-50 text-rose-800 border border-rose-200
         {% elif category == 'success' %}bg-emerald-50 text-emerald-800 border border-emerald-200
         {% elif category == 'warning' %}bg-amber-50 text-amber-800 border border-amber-200
@@ -958,14 +1028,6 @@
     <!-- Main Content Area -->
 
     <div class="flex flex-grow w-full">
-        {% if side %}
-        <!-- Sidebar điều hướng thống nhất (Khách thuê & Phiên dịch viên, từ màn hình lg) -->
-        <aside class="hidden lg:block w-60 shrink-0 bg-white border-r border-slate-200/80 sticky top-16 self-start h-[calc(100vh-4rem)] overflow-y-auto">
-            <nav class="p-3 space-y-0.5 text-sm font-medium" aria-label="Menu chính">
-                {% with nav_mode = 'side' %}{% include '_app_nav.html' %}{% endwith %}
-            </nav>
-        </aside>
-        {% endif %}
     <main class="flex-grow min-w-0">
         {% set _hide_global_back = request.endpoint in ['index', 'client_dashboard', 'interpreter_dashboard', 'login', 'register', 'forgot_password', 'reset_password', 'admin_login', 'admin_dashboard', 'job_detail', 'verification_status_page', 'dispute_new', 'book_interpreter', 'book_service', 'messages_page', 'direct_chat'] %}
         {% if request.endpoint and not _hide_global_back %}
@@ -984,108 +1046,81 @@
     <!-- ═══════════════════════════════════════════════════════════════
      FOOTER: Clean, Contemporary, Structured & Trustworthy
      ═══════════════════════════════════════════════════════════════ -->
-    <footer class="bg-slate-900 text-slate-400 pt-16 pb-12 mt-20 border-t border-slate-800">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <footer class="vt-footer pt-20 pb-10 mt-24" role="contentinfo">
+        <span class="vt-footer__word" aria-hidden="true">VietTranslate</span>
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 mb-14">
-
-                <!-- Col 1: Brand & Slogan -->
-                <div class="lg:col-span-2 space-y-4">
-                    <a href="{{ url_for('index') }}" class="flex items-center gap-2.5 focus:outline-none">
-                        <div
-                            class="w-8 h-8 rounded-xl bg-brand-600 flex items-center justify-center text-white font-extrabold text-base">
-                            V
-                        </div>
-                        <span class="text-lg font-extrabold tracking-tight text-white">
-                            Viet<span class="text-brand-400">Translate</span>
-                        </span>
+            <!-- Editorial sign-off -->
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-12 mb-12 border-b border-black/[0.06]">
+                <div class="max-w-xl">
+                    <a href="{{ url_for('index') }}" class="inline-flex items-center gap-2.5 mb-6">
+                        <img src="{{ url_for('static', filename='img/logo-mark.svg') }}?v=2" alt="" width="44" height="38" class="vt-logo-svg w-11 h-auto">
+                        <span class="vt-logo-word text-lg font-extrabold tracking-tight">Viet<span class="vt-logo-accent">Translate</span></span>
                     </a>
-                    <p class="text-sm text-slate-400 max-w-sm leading-relaxed">
-                        {{ t('footer.tagline') }}
+                    <p class="font-display text-2xl sm:text-3xl text-ink leading-snug" style="font-family: var(--vt-font-display);">
+                        {{ t('hero.headline_line1') }} <em class="font-medium">{{ t('hero.headline_line2') }}</em>
                     </p>
-                    <div class="pt-2 flex items-center gap-3 text-xs text-slate-400">
-                        <span
-                            class="inline-flex items-center gap-1.5 bg-slate-800/80 px-3 py-1 rounded-full border border-slate-700/60">
-                            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                            {{ t('footer.escrow_guarantee') }}
-                        </span>
-                        <span
-                            class="inline-flex items-center gap-1.5 bg-slate-800/80 px-3 py-1 rounded-full border border-slate-700/60">
-                            {{ t('footer.core_languages_badge') }}
-                        </span>
-                    </div>
+                    <p class="text-sm text-slate-500 mt-4 leading-relaxed max-w-md">{{ t('footer.tagline') }}</p>
                 </div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <span class="vt-pill vt-pill--mint"><span class="vt-dot"></span>{{ t('footer.escrow_guarantee') }}</span>
+                    <span class="vt-pill vt-pill--lilac">{{ t('footer.core_languages_badge') }}</span>
+                </div>
+            </div>
 
-                <!-- Col 2: Dành cho Khách hàng & Việc làm -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-10 mb-14 text-sm">
+
+                <!-- Col: Dịch vụ & Việc làm -->
                 <div>
-                    <h4 class="text-white font-semibold text-sm mb-4 tracking-wide uppercase text-xs">{{
-                        t('footer.col_services_title') }}</h4>
-                    <ul class="space-y-2.5 text-sm">
-                        <li><a href="{{ url_for('translator_list') }}" class="hover:text-white transition">{{
-                                t('footer.col_services_find') }}</a></li>
-                        <li><a href="{{ url_for('job_list') }}" class="hover:text-white transition">{{
-                                t('footer.col_services_jobs') }}</a></li>
-                        <li><a href="{{ url_for('post_job') }}" class="hover:text-white transition">{{
-                                t('footer.col_services_post') }}</a></li>
-                        <li><a href="{{ url_for('payment_info') }}" class="hover:text-white transition">{{
-                                t('footer.col_services_escrow') }}</a></li>
+                    <h4 class="mb-5">{{ t('footer.col_services_title') }}</h4>
+                    <ul class="space-y-3">
+                        <li><a href="{{ url_for('translator_list') }}">{{ t('footer.col_services_find') }}</a></li>
+                        <li><a href="{{ url_for('job_list') }}">{{ t('footer.col_services_jobs') }}</a></li>
+                        <li><a href="{{ url_for('post_job') }}">{{ t('footer.col_services_post') }}</a></li>
+                        <li><a href="{{ url_for('payment_info') }}">{{ t('footer.col_services_escrow') }}</a></li>
                     </ul>
                 </div>
 
-                <!-- Col 3: 10 Ngôn ngữ phổ biến -->
-                <div>
-                    <h4 class="text-white font-semibold text-sm mb-4 tracking-wide uppercase text-xs">{{
-                        t('footer.col_languages_title') }}</h4>
-                    <ul class="space-y-2 text-sm grid grid-cols-2 gap-x-2">
+                <!-- Col: Ngôn ngữ -->
+                <div class="col-span-2 md:col-span-2">
+                    <h4 class="mb-5">{{ t('footer.col_languages_title') }}</h4>
+                    <ul class="flex flex-wrap gap-2">
                         {% for item in LANGUAGES %}
                         <li>
                             <a href="{{ url_for('translator_language', lang_slug=item.slug) }}"
-                                class="hover:text-white transition flex items-center gap-1.5 truncate">
+                                class="inline-flex items-center gap-1.5 bg-white/80 hover:bg-white rounded-full pl-2.5 pr-3.5 py-1.5 text-[13px] shadow-[0_1px_2px_rgba(15,15,15,.05)] hover:shadow-md transition">
                                 <span class="text-xs">{{ item.flag }}</span>
-                                <span class="truncate">{{ item.short_name }}</span>
+                                <span>{{ item.short_name }}</span>
                             </a>
                         </li>
                         {% endfor %}
                     </ul>
                 </div>
 
-                <!-- Col 4: Hỗ trợ & Thông tin -->
+                <!-- Col: Hỗ trợ & Thông tin -->
                 <div>
-                    <h4 class="text-white font-semibold text-sm mb-4 tracking-wide uppercase text-xs">{{
-                        t('footer.col_support_title') }}</h4>
-                    <ul class="space-y-2.5 text-sm">
-                        <li><a href="{{ url_for('about') }}" class="hover:text-white transition">{{
-                                t('footer.col_support_about') }}</a></li>
-                        <li><a href="{{ url_for('news_list') }}" class="hover:text-white transition">Tin tức ngành phiên dịch</a></li>
-                        <li><a href="{{ url_for('payment_info') }}" class="hover:text-white transition">{{
-                                t('footer.col_support_refund') }}</a></li>
-                        <li><a href="mailto:support@viettranslate.vn"
-                                class="hover:text-white transition">support@viettranslate.vn</a></li>
-                        <li><a href="{{ url_for('register') }}" class="hover:text-white transition">{{
-                                t('footer.col_support_join') }}</a></li>
+                    <h4 class="mb-5">{{ t('footer.col_support_title') }}</h4>
+                    <ul class="space-y-3">
+                        <li><a href="{{ url_for('about') }}">{{ t('footer.col_support_about') }}</a></li>
+                        <li><a href="{{ url_for('news_list') }}">Tin tức ngành phiên dịch</a></li>
+                        <li><a href="mailto:support@viettranslate.vn">support@viettranslate.vn</a></li>
+                        <li><a href="{{ url_for('register', role='translator') }}">{{ t('footer.col_support_join') }}</a></li>
                     </ul>
                 </div>
 
             </div>
 
             <!-- Bottom bar -->
-            <div
-                class="border-t border-slate-800/80 pt-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-slate-500">
+            <div class="pt-8 border-t border-black/[0.06] flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-slate-500">
                 <p>{{ t('footer.copyright') }}</p>
                 <div class="flex items-center gap-6">
-                    <span class="hover:text-slate-300 transition cursor-pointer">{{ t('footer.terms') }}</span>
-                    <span class="hover:text-slate-300 transition cursor-pointer">{{ t('footer.privacy') }}</span>
-                    <div
-                        class="flex items-center gap-1.5 border border-slate-800 bg-slate-950/60 rounded-full px-3 py-1 font-bold text-xs">
+                    <span class="hover:text-ink transition cursor-pointer">{{ t('footer.terms') }}</span>
+                    <span class="hover:text-ink transition cursor-pointer">{{ t('footer.privacy') }}</span>
+                    <div class="flex items-center gap-1 bg-white/80 rounded-full p-1 font-semibold text-xs shadow-[0_1px_2px_rgba(15,15,15,.05)]">
                         <a href="{{ url_for('set_language', lang='vi') }}"
-                            class="transition {% if current_lang == 'vi' %}text-brand-400 font-black{% else %}text-slate-400 hover:text-slate-200{% endif %}">
-                            VI
-                        </a>
-                        <span class="text-slate-700 select-none">/</span>
+                            class="px-2.5 py-1 rounded-full transition {% if current_lang == 'vi' %}bg-ink text-white{% else %}text-slate-500 hover:text-ink{% endif %}">VI</a>
                         <a href="{{ url_for('set_language', lang='en') }}"
-                            class="transition {% if current_lang == 'en' %}text-brand-400 font-black{% else %}text-slate-400 hover:text-slate-200{% endif %}">
-                            EN
-                        </a>
+                            class="px-2.5 py-1 rounded-full transition {% if current_lang == 'en' %}bg-ink text-white{% else %}text-slate-500 hover:text-ink{% endif %}">EN</a>
                     </div>
                 </div>
             </div>
@@ -1773,6 +1808,7 @@
             });
         });
     </script>
+    <script src="{{ url_for('static', filename='js/vt-motion.js') }}?v=20261205l" defer></script>
     {% block scripts %}{% endblock %}
 
     {% if current_user %}

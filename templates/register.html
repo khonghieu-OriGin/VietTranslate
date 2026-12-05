@@ -20,14 +20,14 @@
                 <label class="block text-slate-700 font-bold mb-2.5 text-xs uppercase tracking-wider">{{ t('auth.role_label') }}</label>
                 <div class="grid grid-cols-2 gap-3">
                     <label class="cursor-pointer border border-slate-200 rounded-2xl p-4 flex flex-col items-center text-center hover:border-brand-500 hover:bg-brand-50/40 transition relative group">
-                        <input type="radio" name="role" value="hirer" class="absolute top-3 right-3 text-brand-600" checked>
+                        <input type="radio" name="role" value="hirer" class="absolute top-3 right-3 text-brand-600" {% if request.args.get('role') != 'translator' %}checked{% endif %}>
                         <span class="text-2xl mb-1.5">🏢</span>
                         <span class="font-bold text-slate-900 text-xs sm:text-sm block">{{ t('auth.role_hirer') }}</span>
                         <span class="text-[11px] text-slate-400 mt-0.5">{{ t('auth.role_hirer_desc') }}</span>
                     </label>
                     
                     <label class="cursor-pointer border border-slate-200 rounded-2xl p-4 flex flex-col items-center text-center hover:border-brand-500 hover:bg-brand-50/40 transition relative group">
-                        <input type="radio" name="role" value="translator" class="absolute top-3 right-3 text-brand-600">
+                        <input type="radio" name="role" value="translator" class="absolute top-3 right-3 text-brand-600" {% if request.args.get('role') == 'translator' %}checked{% endif %}>
                         <span class="text-2xl mb-1.5">🎓</span>
                         <span class="font-bold text-slate-900 text-xs sm:text-sm block">{{ t('auth.role_translator') }}</span>
                         <span class="text-[11px] text-slate-400 mt-0.5">{{ t('auth.role_translator_desc') }}</span>

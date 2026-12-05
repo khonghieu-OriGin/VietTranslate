@@ -1928,14 +1928,46 @@ def index():
         top_translators = TranslatorProfile.query.options(joinedload(TranslatorProfile.user)).join(User).filter(
             TranslatorProfile.is_verified == True,
             User.is_active == True
-        ).order_by(TranslatorProfile.rating.desc()).limit(4).all()
+        ).order_by(TranslatorProfile.rating.desc()).limit(10).all()
         
         latest_jobs = Job.query.options(joinedload(Job.hirer)).join(User, Job.hirer_id == User.id).filter(
             Job.status == 'open', 
             db.or_(Job.is_flagged == False, Job.is_flagged == None),
             User.is_active == True
-        ).order_by(Job.created_at.desc()).limit(4).all()
-        return render_template('index.html', top_translators=top_translators, latest_jobs=latest_jobs)
+        ).order_by(Job.created_at.desc()).limit(10).all()
+
+        # Đánh giá thực tế (chỉ đọc) cho khu vực cảm nhận khách hàng trên trang chủ
+        home_reviews = []
+        try:
+            home_reviews = Review.query.options(
+                joinedload(Review.reviewer), joinedload(Review.reviewee)
+            ).filter(
+                Review.is_hidden == False,
+                Review.rating >= 4,
+                Review.comment != None,
+                Review.comment != ''
+            ).order_by(Review.created_at.desc()).limit(6).all()
+        except Exception as review_err:
+            db.session.rollback()
+            print(f"[INDEX REVIEWS] {review_err}", file=sys.stderr)
+            home_reviews = []
+        # Số liệu thật (chỉ đọc) cho dải thống kê trang chủ
+        home_stats = {}
+        try:
+            home_stats = {
+                'translators': TranslatorProfile.query.join(User).filter(
+                    TranslatorProfile.is_verified == True, User.is_active == True).count(),
+                'open_jobs': Job.query.join(User, Job.hirer_id == User.id).filter(
+                    Job.status == 'open', db.or_(Job.is_flagged == False, Job.is_flagged == None),
+                    User.is_active == True).count(),
+                'contracts_done': Contract.query.filter(Contract.status == 'completed').count(),
+            }
+        except Exception as stats_err:
+            db.session.rollback()
+            print(f"[INDEX STATS] {stats_err}", file=sys.stderr)
+            home_stats = {}
+        return render_template('index.html', top_translators=top_translators, latest_jobs=latest_jobs,
+                               home_reviews=home_reviews, home_stats=home_stats)
     except Exception as e:
         db.session.rollback()
         print(f"[INDEX ERROR] {e}", file=sys.stderr)

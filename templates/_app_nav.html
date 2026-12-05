@@ -1,10 +1,12 @@
 {#
   MENU ĐIỀU HƯỚNG THỐNG NHẤT — Khách thuê (hirer) & Phiên dịch viên (translator)
   ------------------------------------------------------------------------------
-  Một nguồn dữ liệu duy nhất cho cả sidebar desktop và ngăn kéo mobile, để hai
-  vai trò có cùng bố cục nhóm:
-      Tổng quan · Công việc · Tài chính · Tài khoản · Khám phá
-  Biến vào:  nav_mode = 'side' (sidebar từ màn lg) | 'mobile' (ngăn kéo)
+  Một nguồn dữ liệu cho thanh pill ngang (desktop) và ngăn kéo mobile.
+  5 mục chính, nhãn ngắn để không xuống dòng:
+      PDV:       Tổng quan · Tìm việc · Việc của tôi · Thu nhập · Hồ sơ
+      Khách thuê: Tổng quan · Phiên dịch viên · Yêu cầu · Tài chính · Hồ sơ
+  Ví/Khiếu nại/Cài đặt/Trợ giúp nằm trong menu tài khoản (avatar).
+  Biến vào:  nav_mode = 'top' (thanh ngang từ màn xl) | 'mobile' (ngăn kéo)
 #}
 {% set ep = request.endpoint or '' %}
 {% set tab = request.args.get('tab') %}
@@ -36,135 +38,137 @@
   'news': 'M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z',
 } %}
 
-{# ── Các mục dùng chung cho cả 2 vai trò ───────────────────────────────────── #}
+
 {% set wallet_badge = (nav_wallet_balance|vnd ~ ' đ') if nav_wallet_balance is not none else '' %}
 {% set item_wallet = {'label': 'Ví của tôi', 'url': url_for('account_wallet'), 'icon': I.wallet,
                       'active': ep == 'account_wallet', 'badge': wallet_badge, 'badge_tone': 'emerald'} %}
-{% set item_disputes = {'label': 'Khiếu nại', 'url': url_for('my_disputes'), 'icon': I.alert,
-                        'active': ep in ['my_disputes', 'dispute_detail', 'dispute_new']} %}
-{% set item_settings = {'label': 'Cài đặt', 'url': url_for('settings_center'), 'icon': I.cog,
-                        'active': ep.startswith('settings_')} %}
-{% set item_help = {'label': 'Trợ giúp & Hỗ trợ', 'url': url_for('help_center'), 'icon': I.help,
-                    'active': ep.startswith('help_')} %}
-{% set group_explore = {'title': 'Khám phá', 'items': [
-    {'label': 'Về VietTranslate', 'url': url_for('about'), 'icon': I.info, 'active': ep == 'about'},
-    {'label': 'Tin tức', 'url': url_for('news_list'), 'icon': I.news, 'active': ep in ['news_list', 'news_detail']},
-    {'label': 'Thanh toán Escrow', 'url': url_for('payment_info'), 'icon': I.shield, 'active': ep == 'payment_info'},
-]} %}
 {% set on_profile_page = ep in ['account_profile', 'profile', 'account_overview'] %}
 
 {% if role == 'hirer' %}
-{% set groups = [
-  {'title': None, 'items': [
-    {'label': 'Tổng quan', 'url': url_for('client_dashboard'), 'icon': I.home, 'active': ep == 'client_dashboard'},
-  ]},
-  {'title': 'Công việc', 'items': [
-    {'label': 'Tìm phiên dịch viên', 'url': url_for('translator_list'), 'icon': I.search,
-     'active': ep in ['translator_list', 'translators', 'translator', 'translator_profile', 'translator_cv', 'translator_language', 'book_interpreter', 'book_service']},
-    {'label': 'Đăng yêu cầu mới', 'url': url_for('post_job'), 'icon': I.plus, 'active': ep == 'post_job'},
-    {'label': 'Yêu cầu của tôi', 'url': url_for('my_jobs'), 'icon': I.doc, 'active': ep in ['my_jobs', 'edit_job', 'job_detail']},
-    {'label': 'Dự án', 'url': url_for('my_projects'), 'icon': I.folder,
-     'active': ep in ['my_projects', 'project_detail', 'transaction_detail', 'payment_mockup', 'deliverable']},
-    {'label': 'Phiên dịch viên đã lưu', 'url': url_for('saved_translators'), 'icon': I.heart, 'active': ep == 'saved_translators'},
+{% set sec_tr = ['translator_list', 'translators', 'translator', 'translator_profile', 'translator_cv', 'translator_language', 'book_interpreter', 'book_service', 'saved_translators', 'my_team'] %}
+{% set sec_req = ['post_job', 'my_jobs', 'edit_job', 'job_detail', 'my_projects', 'project_detail', 'transaction_detail', 'payment_mockup', 'deliverable'] %}
+{% set sections = [
+  {'label': 'Tổng quan', 'icon': I.home, 'url': url_for('client_dashboard'), 'active': ep == 'client_dashboard'},
+  {'label': 'Phiên dịch viên', 'icon': I.search, 'active': ep in sec_tr, 'menu': [
+    {'label': 'Tìm phiên dịch viên', 'url': url_for('translator_list'), 'icon': I.search, 'active': ep in sec_tr[:8]},
+    {'label': 'Đã lưu', 'url': url_for('saved_translators'), 'icon': I.heart, 'active': ep == 'saved_translators'},
     {'label': 'Đội của tôi', 'url': url_for('my_team'), 'icon': I.team, 'active': ep == 'my_team'},
   ]},
-  {'title': 'Tài chính', 'items': [
+  {'label': 'Yêu cầu', 'icon': I.doc, 'active': ep in sec_req, 'menu': [
+    {'label': 'Đăng yêu cầu', 'url': url_for('post_job'), 'icon': I.plus, 'active': ep == 'post_job'},
+    {'label': 'Yêu cầu của tôi', 'url': url_for('my_jobs'), 'icon': I.doc, 'active': ep in ['my_jobs', 'edit_job', 'job_detail']},
+    {'label': 'Dự án', 'url': url_for('my_projects'), 'icon': I.folder, 'active': ep in sec_req[4:]},
+  ]},
+  {'label': 'Tài chính', 'icon': I.wallet, 'active': ep in ['account_wallet', 'account_history', 'account_transaction_detail', 'invoice'], 'menu': [
     item_wallet,
-    {'label': 'Lịch sử giao dịch', 'url': url_for('account_history'), 'icon': I.receipt,
-     'active': ep in ['account_history', 'account_transaction_detail', 'invoice']},
-    item_disputes,
+    {'label': 'Giao dịch', 'url': url_for('account_history'), 'icon': I.receipt, 'active': ep in ['account_history', 'account_transaction_detail', 'invoice']},
   ]},
-  {'title': 'Tài khoản', 'items': [
+  {'label': 'Hồ sơ', 'icon': I.user, 'active': on_profile_page, 'menu': [
     {'label': 'Hồ sơ cá nhân', 'url': url_for('account_profile'), 'icon': I.user, 'active': on_profile_page and tab != 'hirer_verify', 'attr': 'data-profile-tab=basic'},
-    {'label': 'Xác minh hồ sơ', 'url': url_for('account_profile', tab='hirer_verify'), 'icon': I.shield,
-     'active': on_profile_page and tab == 'hirer_verify', 'attr': 'data-profile-tab=hirer_verify'},
-    item_settings,
-    item_help,
+    {'label': 'Xác minh', 'url': url_for('account_profile', tab='hirer_verify'), 'icon': I.shield, 'active': on_profile_page and tab == 'hirer_verify', 'attr': 'data-profile-tab=hirer_verify'},
   ]},
-  group_explore,
 ] %}
 {% else %}
 {% set is_saved = ep == 'saved_jobs' or (ep in ['job_statistics', 'job_stats'] and (tab == 'saved' or request.args.get('filter') == 'saved')) %}
-{% set groups = [
-  {'title': None, 'items': [
-    {'label': 'Tổng quan', 'url': url_for('interpreter_dashboard'), 'icon': I.home, 'active': ep == 'interpreter_dashboard'},
-  ]},
-  {'title': 'Công việc', 'items': [
-    {'label': 'Tìm việc', 'url': url_for('job_list'), 'icon': I.search,
-     'active': ep in ['job_list', 'jobs', 'job_detail'] and not request.args.get('recommended')},
-    {'label': 'Việc phù hợp', 'url': url_for('job_list', recommended=1), 'icon': I.star,
-     'active': ep in ['job_list', 'jobs'] and request.args.get('recommended')},
+{% set is_rec = ep in ['job_list', 'jobs'] and request.args.get('recommended') %}
+{% set is_browse = ep in ['job_list', 'jobs', 'job_detail'] and not request.args.get('recommended') %}
+{% set is_stats = ep in ['job_statistics', 'job_stats', 'applied_jobs', 'accepted_jobs', 'completed_jobs'] and not is_saved %}
+{% set is_contracts = ep in ['account_history', 'account_transaction_detail', 'invoice'] %}
+{% set is_verify = ep in ['verification_form', 'verification_status_page', 'verification_revision_page', 'verification_notifications_page'] %}
+{% set sections = [
+  {'label': 'Tổng quan', 'icon': I.home, 'url': url_for('interpreter_dashboard'), 'active': ep == 'interpreter_dashboard'},
+  {'label': 'Tìm việc', 'icon': I.search, 'active': is_browse or is_rec or is_saved, 'menu': [
+    {'label': 'Tất cả việc', 'url': url_for('job_list'), 'icon': I.search, 'active': is_browse},
+    {'label': 'Việc phù hợp', 'url': url_for('job_list', recommended=1), 'icon': I.star, 'active': is_rec},
     {'label': 'Việc đã lưu', 'url': url_for('saved_jobs'), 'icon': I.bookmark, 'active': is_saved,
      'badge': saved_jobs_count if saved_jobs_count else '', 'badge_tone': 'amber', 'badge_attr': 'data-saved-jobs-badge'},
-    {'label': 'Thống kê công việc', 'url': url_for('job_statistics'), 'icon': I.chart,
-     'active': ep in ['job_statistics', 'job_stats', 'applied_jobs', 'accepted_jobs', 'completed_jobs'] and not is_saved},
+  ]},
+  {'label': 'Việc của tôi', 'icon': I.clipboard, 'active': is_stats or is_contracts or ep == 'my_schedule', 'menu': [
+    {'label': 'Thống kê', 'url': url_for('job_statistics'), 'icon': I.chart, 'active': is_stats},
     {'label': 'Lịch làm việc', 'url': url_for('my_schedule'), 'icon': I.calendar, 'active': ep == 'my_schedule'},
-    {'label': 'Lịch sử hợp đồng', 'url': url_for('account_history'), 'icon': I.clipboard,
-     'active': ep in ['account_history', 'account_transaction_detail', 'invoice']},
+    {'label': 'Hợp đồng', 'url': url_for('account_history'), 'icon': I.clipboard, 'active': is_contracts},
   ]},
-  {'title': 'Tài chính', 'items': [
+  {'label': 'Thu nhập', 'icon': I.coin, 'active': ep.startswith('interpreter_income_') or ep == 'account_wallet', 'menu': [
     item_wallet,
-    {'label': 'Thu nhập', 'url': url_for('interpreter_income_overview'), 'icon': I.coin, 'key': 'income',
-     'active': ep.startswith('interpreter_income_'),
-     'children': [
-       {'label': 'Tổng quan thu nhập', 'url': url_for('interpreter_income_overview'), 'active': ep == 'interpreter_income_overview'},
-       {'label': 'Chi tiết các khoản', 'url': url_for('interpreter_income_details'), 'active': ep == 'interpreter_income_details'},
-       {'label': 'Theo dõi thanh toán', 'url': url_for('interpreter_income_payouts'), 'active': ep == 'interpreter_income_payouts'},
-       {'label': 'Lịch sử giao dịch', 'url': url_for('interpreter_income_transactions'), 'active': ep == 'interpreter_income_transactions'},
-       {'label': 'Thông tin nhận tiền', 'url': url_for('interpreter_income_bank_info'), 'active': ep == 'interpreter_income_bank_info'},
-     ]},
-    item_disputes,
+    {'label': 'Tổng quan thu nhập', 'url': url_for('interpreter_income_overview'), 'icon': I.coin, 'active': ep == 'interpreter_income_overview'},
+    {'label': 'Chi tiết khoản thu', 'url': url_for('interpreter_income_details'), 'icon': I.doc, 'active': ep == 'interpreter_income_details'},
+    {'label': 'Theo dõi thanh toán', 'url': url_for('interpreter_income_payouts'), 'icon': I.chart, 'active': ep == 'interpreter_income_payouts'},
+    {'label': 'Giao dịch', 'url': url_for('interpreter_income_transactions'), 'icon': I.receipt, 'active': ep == 'interpreter_income_transactions'},
+    {'label': 'Tài khoản nhận tiền', 'url': url_for('interpreter_income_bank_info'), 'icon': I.shield, 'active': ep == 'interpreter_income_bank_info'},
   ]},
-  {'title': 'Tài khoản', 'items': [
+  {'label': 'Hồ sơ', 'icon': I.user, 'active': on_profile_page or is_verify, 'menu': [
     {'label': 'Hồ sơ & dịch vụ', 'url': url_for('account_profile'), 'icon': I.user, 'active': on_profile_page},
-    {'label': 'Xác minh hồ sơ', 'url': url_for('verification_status_page'), 'icon': I.shield,
-     'active': ep in ['verification_form', 'verification_status_page', 'verification_revision_page', 'verification_notifications_page']},
-    item_settings,
-    item_help,
+    {'label': 'Xác minh', 'url': url_for('verification_status_page'), 'icon': I.shield, 'active': is_verify},
   ]},
-  group_explore,
 ] %}
 {% endif %}
 
-{# ── Hiển thị ──────────────────────────────────────────────────────────────── #}
 {% set tones = {
-  'emerald': ('bg-emerald-50 text-emerald-700 border-emerald-200/70', 'bg-emerald-100 text-emerald-800 border-emerald-200'),
-  'amber':   ('bg-amber-50 text-amber-700 border-amber-200/70', 'bg-brand-100 text-brand-700 border-brand-200'),
+  'emerald': 'bg-emerald-50 text-emerald-700 border-emerald-200/70',
+  'amber':   'bg-amber-50 text-amber-700 border-amber-200/70',
 } %}
-<div class="app-nav app-nav--{{ nav_mode }}">
-{% for g in groups %}
-  {% if g.title %}<p class="side-title">{{ g.title }}</p>{% endif %}
-  {% for it in g['items'] %}
-    {% set tone = tones[it.badge_tone or 'amber'] %}
-    {% if it.children %}
-    {% set sub_id = nav_mode ~ '-sub-' ~ it.key %}
-    <div class="app-nav-group">
-      <div class="side-link side-link--parent {% if it.active %}is-open{% endif %} {% if it.active and ep == 'interpreter_income_overview' %}active{% endif %}">
-        <a href="{{ it.url }}" class="flex items-center gap-[0.65rem] flex-grow min-w-0 focus:outline-none">
-          <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="{{ it.icon }}"/></svg>
-          <span class="truncate">{{ it.label }}</span>
-        </a>
-        <button type="button" data-nav-toggle="{{ sub_id }}" aria-controls="{{ sub_id }}"
-                aria-expanded="{{ 'true' if it.active else 'false' }}" title="Mở rộng {{ it.label }}"
-                class="p-1 -mr-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition focus:outline-none cursor-pointer">
-          <svg class="w-3.5 h-3.5 transition-transform duration-200 {% if it.active %}rotate-180{% endif %}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-        </button>
-      </div>
-      <div id="{{ sub_id }}" class="{% if not it.active %}hidden{% endif %} ml-[1.15rem] pl-3 border-l-2 border-brand-100 space-y-0.5 py-0.5">
-        {% for c in it.children %}
-        <a href="{{ c.url }}" class="side-sublink {% if c.active %}active{% endif %}" {% if c.active %}aria-current="page"{% endif %}>{{ c.label }}</a>
-        {% endfor %}
-      </div>
+{% macro badge(it) -%}
+  {% if it.badge_attr or it.badge %}
+  <span {{ it.badge_attr or '' }} class="ml-auto shrink-0 text-[10.5px] font-bold px-1.5 py-0.5 rounded-full border {{ tones[it.badge_tone or 'amber'] }} {% if not it.badge %}hidden{% endif %}">{{ it.badge }}</span>
+  {% endif %}
+{%- endmacro %}
+
+{% if nav_mode == 'top' %}
+{# ── Thanh pill ngang + dropdown ─────────────────────────────────────────── #}
+<ul class="vt-appnav__list">
+{% for sec in sections %}
+  <li class="vt-appnav__item {% if sec.menu %}has-menu{% endif %}">
+    {% if sec.menu %}
+    {% set mid = 'appnav-menu-' ~ loop.index %}
+    <button type="button" class="vt-appnav__link {% if sec.active %}is-active{% endif %}" aria-expanded="false" aria-controls="{{ mid }}" data-appnav-toggle>
+      {{ sec.label }}
+      <svg class="vt-appnav__chev" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 9l-7 7-7-7"/></svg>
+    </button>
+    <div id="{{ mid }}" class="vt-appnav__menu" role="menu">
+      {% for it in sec.menu %}
+      <a href="{{ it.url }}" role="menuitem" class="vt-appnav__sub {% if it.active %}is-active{% endif %}" {% if it.active %}aria-current="page"{% endif %} {{ it.attr or '' }}>
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="{{ it.icon }}"/></svg>
+        <span>{{ it.label }}</span>
+        {{ badge(it) }}
+      </a>
+      {% endfor %}
     </div>
     {% else %}
-    <a href="{{ it.url }}" class="side-link {% if it.active %}active{% endif %}" {% if it.active %}aria-current="page"{% endif %} {{ it.attr or '' }}>
-      <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="{{ it.icon }}"/></svg>
-      <span class="truncate">{{ it.label }}</span>
-      {% if it.badge_attr or it.badge %}
-      <span {{ it.badge_attr or '' }} class="ml-auto shrink-0 text-[10.5px] font-bold px-1.5 py-0.5 rounded-full border {{ tone[1] if it.active else tone[0] }} {% if not it.badge %}hidden{% endif %}">{{ it.badge }}</span>
-      {% endif %}
-    </a>
+    <a href="{{ sec.url }}" class="vt-appnav__link {% if sec.active %}is-active{% endif %}" {% if sec.active %}aria-current="page"{% endif %}>{{ sec.label }}</a>
     {% endif %}
-  {% endfor %}
+  </li>
 {% endfor %}
+</ul>
+{% else %}
+{# ── Ngăn kéo mobile: nhóm theo mục chính ─────────────────────────────────── #}
+<div class="app-nav app-nav--{{ nav_mode }}">
+{% for sec in sections %}
+  {% if sec.menu %}
+  <p class="side-title">{{ sec.label }}</p>
+  {% for it in sec.menu %}
+  <a href="{{ it.url }}" class="side-link {% if it.active %}active{% endif %}" {% if it.active %}aria-current="page"{% endif %} {{ it.attr or '' }}>
+    <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="{{ it.icon }}"/></svg>
+    <span class="truncate">{{ it.label }}</span>
+    {{ badge(it) }}
+  </a>
+  {% endfor %}
+  {% else %}
+  <a href="{{ sec.url }}" class="side-link {% if sec.active %}active{% endif %}" {% if sec.active %}aria-current="page"{% endif %}>
+    <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="{{ sec.icon }}"/></svg>
+    <span class="truncate">{{ sec.label }}</span>
+  </a>
+  {% endif %}
+{% endfor %}
+  <p class="side-title">Khác</p>
+  {% for label, url, icon, act in [
+    ('Khiếu nại', url_for('my_disputes'), I.alert, ep in ['my_disputes', 'dispute_detail', 'dispute_new']),
+    ('Cài đặt', url_for('settings_center'), I.cog, ep.startswith('settings_')),
+    ('Trợ giúp', url_for('help_center'), I.help, ep.startswith('help_')),
+  ] %}
+  <a href="{{ url }}" class="side-link {% if act %}active{% endif %}" {% if act %}aria-current="page"{% endif %}>
+    <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="{{ icon }}"/></svg>
+    <span class="truncate">{{ label }}</span>
+  </a>
+  {% endfor %}
 </div>
+{% endif %}

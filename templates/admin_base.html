@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}">
     <title>{% block title %}Admin{% endblock %} — VietTranslate Admin</title>
     <meta name="robots" content="noindex, nofollow">
 
@@ -786,9 +787,7 @@
         <!-- Logo -->
         <div class="sidebar-logo">
             <div class="logo-icon">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
-                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                </svg>
+                <img src="{{ url_for('static', filename='img/favicon.svg') }}" alt="" style="width:100%;height:100%;display:block;border-radius:inherit">
             </div>
             <div>
                 <div class="logo-text">VietTranslate</div>
